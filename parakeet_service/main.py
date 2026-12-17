@@ -56,8 +56,9 @@ def create_app() -> FastAPI:
         @app.middleware("http")
         async def _require_api_key(request: Request, call_next):
             if request.url.path not in _AUTH_EXEMPT:
-                supplied = request.headers.get("authorization", "")
-                if not secrets.compare_digest(supplied, f"Bearer {API_KEY}"):
+                # Accept "Bearer <key>", "bearer <key>", or a bare "<key>".
+                token = supplied.split(None, 1)[1].strip() if supplied[:6].lower() == "bearer " else supplied.strip()
+                if not secrets.compare_digest(token.encode(), API_KEY.encode()):
                     return JSONResponse(
                         {"error": {"message": "Invalid API key",
                                    "type": "invalid_request_error"}},
