@@ -60,8 +60,14 @@ def create_app() -> FastAPI:
                 token = supplied.split(None, 1)[1].strip() if supplied[:6].lower() == "bearer " else supplied.strip()
                 if not secrets.compare_digest(token.encode(), API_KEY.encode()):
                     return JSONResponse(
-                        {"error": {"message": "Invalid API key",
-                                   "type": "invalid_request_error"}},
+                        {
+                            "error": {
+                                "message": "Invalid API key",
+                                "type": "invalid_request_error",
+                                "param": None,
+                                "code": "invalid_api_key",
+                             }
+                        },
                         status_code=401,
                     )
             return await call_next(request)
