@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
             await app.state.worker.stop()
         await asyncio.to_thread(_shutdown_pool, app.state.audio_pool)
 
-AUTH_EXEMPT = {"/health", "/healthz"}
+_AUTH_EXEMPT = {"/health", "/healthz"}
 
 def create_app() -> FastAPI:
     app = FastAPI(
