@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from .batchworker import build_worker
-from .config import AUDIO_WORKERS, DEFAULT_MODEL, logger
+from .config import API_KEY, AUDIO_WORKERS, DEFAULT_MODEL, logger
 from .model import get_model, load_model
 from .routes import router
 
