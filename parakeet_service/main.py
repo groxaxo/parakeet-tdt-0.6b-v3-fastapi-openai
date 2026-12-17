@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import asyncio
+import secrets
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from .batchworker import build_worker
-from .config import AUDIO_WORKERS, DEFAULT_MODEL, logger
+from .config import API_KEY, AUDIO_WORKERS, DEFAULT_MODEL, logger
 from .model import get_model, load_model
 from .routes import router
 
@@ -39,6 +40,7 @@ async def lifespan(app: FastAPI):
             await app.state.worker.stop()
         await asyncio.to_thread(_shutdown_pool, app.state.audio_pool)
 
+_AUTH_EXEMPT = {"/healthz"}
 
 def create_app() -> FastAPI:
     app = FastAPI(
@@ -50,6 +52,26 @@ def create_app() -> FastAPI:
         ),
         lifespan=lifespan,
     )
+    if API_KEY:
+        @app.middleware("http")
+        async def _require_api_key(request: Request, call_next):
+            if request.url.path not in _AUTH_EXEMPT:
+                supplied = request.headers.get("authorization", "")
+                # Accept "Bearer <key>", "bearer <key>", or a bare "<key>".
+                token = supplied.split(None, 1)[1].strip() if supplied[:6].lower() == "bearer" else supplied.strip()
+                if not secrets.compare_digest(token.encode(), API_KEY.encode()):
+                    return JSONResponse(
+                        {
+                            "error": {
+                                "message": "Invalid API key",
+                                "type": "invalid_request_error",
+                                "param": None,
+                                "code": "invalid_api_key",
+                             }
+                        },
+                        status_code=401,
+                    )
+            return await call_next(request)
     app.include_router(router)
     return app
 

@@ -39,6 +39,7 @@ TensorRT defaults to one inference worker and a batch-1 encoder. The batch HTTP 
 | `PARAKEET_BATCHED` | `false` | Optional request micro-batching; TensorRT encoder still runs batch 1 |
 | `PARAKEET_INFER_WORKERS` | `1` | TensorRT worker default |
 | `PARAKEET_GPU_MEMORY_LIMIT_MB` | `0` | CUDA arena limit only, not TensorRT or total process memory |
+| `PARAKEET_API_KEY` | ``(unset)`` | Optional API key. Restricts all endpoints except ``/healthz`` when set. |
 
 CUDA uses heuristic cuDNN selection, bounded cuDNN workspace, and `same_as_requested` arena growth. `PARAKEET_MAX_BATCH_AUDIO_SECONDS=90` limits padded audio per optional CUDA batch. See [OPTIMIZATION.md](OPTIMIZATION.md) for the earlier optimization history and [DOCKER.md](DOCKER.md) for container deployment.
 

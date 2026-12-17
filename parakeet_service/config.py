@@ -74,6 +74,11 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = Path(os.getenv("PARAKEET_MODELS_DIR", ROOT_DIR / "models")).expanduser()
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
+# Optional API key. Empty (the default) disables auth entirely: the service
+# then behaves exactly as before, with no middleware registered.
+API_KEY = os.getenv("PARAKEET_API_KEY", "").strip()
+
+
 os.environ.setdefault("HF_HOME", str(MODELS_DIR))
 os.environ.setdefault("HF_HUB_CACHE", str(MODELS_DIR))
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "true")
